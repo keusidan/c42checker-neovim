@@ -9,6 +9,7 @@ local log_buf_id = nil
 
 local STEP_ORDER = {
   { id = "cFormatter", label = "c_formatter_42 (整形)", stage = 1 },
+  { id = "autotyping", label = "autotyping (型注釈の自動挿入)", stage = 1 },
   { id = "norminette", label = "norminette", stage = 1 },
   { id = "normExtra", label = "Norm (*) 規則", stage = 1 },
   { id = "makefile", label = "Makefile (Norm III.11)", stage = 1 },
@@ -16,6 +17,8 @@ local STEP_ORDER = {
   { id = "clangTidy", label = "clang-tidy", stage = 1 },
   { id = "scanBuild", label = "scan-build", stage = 1 },
   { id = "gccAnalyzer", label = "gcc -fanalyzer", stage = 1 },
+  { id = "flake8", label = "flake8 (Python)", stage = 1 },
+  { id = "mypy", label = "mypy (Python 型検査)", stage = 1 },
   { id = "asanUbsan", label = "ASan + UBSan", stage = 2 },
   { id = "tsan", label = "ThreadSanitizer", stage = 2 },
   { id = "msan", label = "MemorySanitizer", stage = 2 },

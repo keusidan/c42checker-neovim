@@ -16,6 +16,7 @@ M.defaults = {
     failFast = "stage",
     checks = {
       cFormatter = false,
+      autotyping = false, -- ソースを書き換えるため既定は OFF
       norminette = true,
       normExtra = true,
       makefile = true,
@@ -23,6 +24,8 @@ M.defaults = {
       clangTidy = true,
       scanBuild = true,
       gccAnalyzer = true,
+      flake8 = true,
+      mypy = true,
       asanUbsan = true,
       tsan = false,
       msan = false,
@@ -43,7 +46,7 @@ function M.setup(user_opts)
     local grp = vim.api.nvim_create_augroup("c42checker", { clear = true })
     vim.api.nvim_create_autocmd("FileType", {
       group = grp,
-      pattern = { "c", "h" },
+      pattern = { "c", "h", "python" },
       callback = function(ev)
         lsp.ensure_client(M.opts, ev.buf)
       end,

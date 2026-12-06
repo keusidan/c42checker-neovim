@@ -25,7 +25,7 @@ pipx install norminette
 ```lua
 {
   "keusidan/c42checker-neovim",
-  ft = { "c", "h" },
+  ft = { "c", "h", "python" },
   config = function()
     require("c42checker").setup({})
   end,
@@ -42,6 +42,16 @@ pipx install norminette
 * `:C42Debug` / `:C42Debug!` — `nvim-dap` (`codelldb`) でデバッグ実行 (`!` でチェックをスキップ)
 * `:C42Clean` — `.c42checker/` を削除
 * `:C42Cancel` — 実行中の検査を中止
+
+## Python (flake8 / mypy / 型注釈の自動挿入)
+
+`.py` を含むプロジェクトでは、パネルに次の項目が加わります (`c42checker-lsp` が実行し、結果は quickfix に出ます。コードは実行しません)。
+
+* `autotyping` — [autotyping](https://github.com/JelleZijlstra/autotyping) で `-> None` などの型注釈を**静的に**挿入 (既定 OFF。ソースを書き換えます。変更前は `.c42checker/autotyping-backup/` に退避)
+* `flake8` — flake8 の指摘 (既定 ON)
+* `mypy` — `mypy --strict` (既定 ON。`settings = { python = { strict = false } }` で `--check-untyped-defs` のみ)
+
+`autotyping` → `flake8` → `mypy` の順なので、注釈を挿入してから検査します。ツールは `pipx install flake8 mypy autotyping` で入ります。
 
 ## テスト
 

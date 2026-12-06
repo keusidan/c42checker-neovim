@@ -11,6 +11,8 @@ c42.setup({
 })
 
 assert(c42.defaults.settings.checks.leaks ~= nil, "leaks default check should exist")
+assert(c42.defaults.settings.checks.autotyping == false, "autotyping should default to OFF (it rewrites sources)")
+assert(c42.defaults.settings.checks.flake8 == true and c42.defaults.settings.checks.mypy == true, "flake8 / mypy should default to ON")
 assert(type(dap.find_codelldb()) == "string", "find_codelldb should return a string")
 
 -- Verify plugin commands are registered
@@ -40,8 +42,8 @@ if vim.fn.executable(lsp_bin) == 1 then
     return done
   end, 20)
   assert(ok, "Timed out waiting for LSP detectTools response")
-  assert(got_steps == 15, "Expected 15 steps, got " .. tostring(got_steps))
-  print("PASS: c42checker-neovim headless tests (15 steps via c42checker-lsp)")
+  assert(got_steps == 18, "Expected 18 steps, got " .. tostring(got_steps))
+  print("PASS: c42checker-neovim headless tests (18 steps via c42checker-lsp)")
 else
   print("PASS: c42checker-neovim headless unit tests (c42checker-lsp not built; LSP integration skipped)")
 end
