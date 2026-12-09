@@ -42,6 +42,7 @@ pipx install norminette
 * `:C42Debug` / `:C42Debug!` — `nvim-dap` (`codelldb`) でデバッグ実行 (`!` でチェックをスキップ)
 * `:C42Clean` — `.c42checker/` を削除
 * `:C42Cancel` — 実行中の検査を中止
+* `:C42InstallGuide [tool ...]` — 必要なツールの導入手順をウィンドウに表示 (省略すると、チェックを入れている項目で足りないもの)
 
 ## 保存時の自動検査 (norminette / Norm の (*) 規則)
 
@@ -66,6 +67,34 @@ require("c42checker").setup({
 ```
 
 この機能には、保存時の自動検査に対応した `c42checker-lsp` (c42checker-base の Releases の新しいビルド) が必要です。
+
+## 42 ヘッダの自動追加 (保存時)
+
+`.c` / `.h` を `:write` で保存したとき、先頭に 42 ヘッダが無ければ `c42checker-lsp` が追加し、開いているバッファを読み込み直します (カーソルはヘッダの分だけ下がります。未保存の変更があるときは読み込み直さず、警告します)。対象は検査と同じです (`normExclude` に一致するもの、既定では `main.c` は対象外)。
+
+```lua
+require("c42checker").setup({
+  settings = {
+    header = {
+      autoAdd = true,                       -- false で自動追加を止める
+      user = "login",                       -- 小文字の英数字・ハイフン・アンダースコア
+      mail = "login@student.42tokyo.jp",    -- login@student.<キャンパス> の形
+    },
+  },
+})
+```
+
+**`user` / `mail` が未設定、または形式が不正なときは、何も書かずに止めます。** エラー通知 (`vim.notify`) を出し、1 行目にエラーの診断 (`c42checker (header)`) を付けます。形式の検査は、設定した値だけが対象です (`marvin` のままも不可)。
+
+## 必要なツールの導入手順
+
+norminette など、必要なツールが見つからないときは、**導入手順を通知とウィンドウで案内します**: 保存時の検査で norminette が無いとき、`:C42Run` で項目が skip されたとき (ツールごとに 1 セッションに 1 回自動で出します)。いつでも `:C42InstallGuide` で見られます (`q` / `<Esc>` で閉じる。画面が無いときは標準出力)。手順は OS (macOS / Linux) に合わせた文章で、コマンドは実行して確かめたものではありません (パッケージ名は OS やバージョンで変わりえます)。
+
+## .gitignore への自動追記
+
+保存時の自動処理 (検査・ヘッダ追加) を始める最初の保存で、プロジェクトの `.gitignore` に `.c42checker/` を足します (無ければ作成、すでにあれば何もしません)。
+
+この機能 (ヘッダ・導入手順・.gitignore) には、対応した `c42checker-lsp` (c42checker-base の Releases の新しいビルド) が必要です。
 
 ## Python (flake8 / mypy / 型注釈の自動挿入)
 

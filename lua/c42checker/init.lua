@@ -25,6 +25,13 @@ M.defaults = {
         normExtraReview = "information",
       },
     },
+    -- .c / .h の保存時に 42 ヘッダが無ければ、先頭に自動で追加する。login / メールが未設定・形式が不正なときは、
+    -- 何も書かずにエラーを出す (user は小文字の英数字、mail は login@student.<キャンパス> の形)
+    header = {
+      autoAdd = true,
+      user = "",
+      mail = "",
+    },
     checks = {
       cFormatter = false,
       autotyping = false, -- ソースを書き換えるため既定は OFF
@@ -126,6 +133,12 @@ function M.clean()
       end)
     end
   end)
+end
+
+-- 必要なツールの導入手順をウィンドウに出す。tools (ツール名の配列) を省略すると、チェックを入れている項目に足りないもの
+function M.install_guide(tools)
+  lsp.ensure_client(M.opts)
+  lsp.show_install_guide(M.opts, tools)
 end
 
 function M.cancel()

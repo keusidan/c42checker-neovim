@@ -38,3 +38,8 @@ end, { desc = "c42checker: .c42checker/ を削除" })
 vim.api.nvim_create_user_command("C42Cancel", function()
   c42().cancel()
 end, { desc = "c42checker: 実行を中止" })
+
+vim.api.nvim_create_user_command("C42InstallGuide", function(opts)
+  local tools = #opts.fargs > 0 and opts.fargs or nil
+  c42().install_guide(tools)
+end, { nargs = "*", desc = "c42checker: 必要なツールの導入手順を表示 (ツール名を指定できます)" })
