@@ -15,18 +15,51 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: dtolnay/rust-toolchain@stable
+      # バックエンドは、c42checker-base の Releases にあるビルド済みバイナリを使う (ソースからはビルドしない)。
+      # この workflow と同じ名前のブランチのリリース → dev → main の順で、最初に見つかったものを使う。
+      - name: Download prebuilt c42checker-lsp
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE_REPO: keusidan/c42checker-base
+        run: |
+          set -euo pipefail
+          case "$RUNNER_OS" in
+            Linux) target=x86_64-unknown-linux-gnu ;;
+            macOS) target=aarch64-apple-darwin ;;
+            *) echo "::error::未対応の OS: $RUNNER_OS"; exit 1 ;;
+          esac
+          asset="c42checker-lsp-${target}.tar.gz"
 
-      - name: Checkout c42checker-base
-        uses: actions/checkout@v4
-        with:
-          repository: keusidan/c42checker-base
-          ref: ${{ github.ref_name == 'dev' && 'dev' || 'main' }}
-          path: _c42checker-base
+          rel=""
+          for ref in "$GITHUB_REF_NAME" dev main; do
+            # リリースの題名は "<version> (build N, <branch>@<sha>)"。新しい順に並ぶ
+            rel=$(REF="$ref" gh api "repos/${BASE_REPO}/releases?per_page=100" \
+              --jq '[.[] | select(.name | contains(", " + $ENV.REF + "@"))][0] // empty')
+            if [ -n "$rel" ]; then
+              echo "base のブランチ '$ref' のリリース $(jq -r .tag_name <<<"$rel") を使います"
+              break
+            fi
+          done
+          if [ -z "$rel" ]; then
+            echo "::error::$BASE_REPO に、ブランチ '$GITHUB_REF_NAME' / dev / main のビルド済みリリースが見つかりません (base の Release workflow を先に実行してください)"
+            exit 1
+          fi
 
-      - name: Build c42checker-lsp
-        working-directory: _c42checker-base
-        run: cargo build --release
+          mkdir -p _lsp
+          for name in "$asset" SHA256SUMS; do
+            id=$(jq -r --arg n "$name" '.assets[] | select(.name == $n) | .id' <<<"$rel")
+            if [ -z "$id" ]; then
+              echo "::error::リリースに $name がありません"
+              exit 1
+            fi
+            gh api -H "Accept: application/octet-stream" "repos/${BASE_REPO}/releases/assets/${id}" > "_lsp/${name}"
+          done
+          (cd _lsp && grep " ${asset}\$" SHA256SUMS | { command -v sha256sum >/dev/null && sha256sum -c - || shasum -a 256 -c -; })
+          tar -xzf "_lsp/${asset}" -C _lsp
+          bin="${GITHUB_WORKSPACE}/_lsp/c42checker-lsp-${target}/c42checker-lsp"
+          chmod +x "$bin"
+          "$bin" --version
+          echo "C42CHECKER_LSP=$bin" >> "$GITHUB_ENV"
 
       - name: Install Neovim (Ubuntu)
         if: runner.os == 'Linux'
@@ -42,6 +75,4 @@ jobs:
         run: brew install neovim
 
       - name: Run headless tests
-        env:
-          C42CHECKER_LSP: ${{ github.workspace }}/_c42checker-base/target/release/c42checker-lsp
         run: nvim --headless -u NONE -l tests/run_tests.lua
