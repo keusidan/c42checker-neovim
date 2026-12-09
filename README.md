@@ -43,6 +43,30 @@ pipx install norminette
 * `:C42Clean` — `.c42checker/` を削除
 * `:C42Cancel` — 実行中の検査を中止
 
+## 保存時の自動検査 (norminette / Norm の (*) 規則)
+
+`.c` / `.h` を `:write` で保存すると、`c42checker-lsp` が**そのファイルだけ**を norminette と Norm の `(*)` 規則で自動検査し、診断 (`vim.diagnostic`) を更新します。実行コマンドは不要です。静的解析だけで、ファイルは書き換えません。
+
+* 対象は通常の実行と同じです (`targetDir` 内で `normExclude` に一致しないもの)。`checks` で OFF の検査は実行せず、`:C42Run` / `:C42RunStep` の実行中は何もしません (実行の結果が診断になります)。
+* **診断の色はソースごとに分けます。** `settings.norm.severity` に `"error"` / `"warning"` / `"information"` / `"hint"` を指定すると、`vim.diagnostic.severity` になり、色はカラースキームの `DiagnosticUnderline*` などが決めます (任意の色は使えません)。コンパイラなどの診断は重大度のままです。通常の実行の診断にも同じ色を使います。
+
+```lua
+require("c42checker").setup({
+  settings = {
+    norm = {
+      onSave = true, -- false で保存時の自動検査を止める
+      severity = {
+        norminette = "error",           -- norminette の指摘
+        normExtraError = "warning",     -- Norm (*) 規則の error
+        normExtraReview = "information", -- Norm (*) 規則の review (疑わしいだけ)
+      },
+    },
+  },
+})
+```
+
+この機能には、保存時の自動検査に対応した `c42checker-lsp` (c42checker-base の Releases の新しいビルド) が必要です。
+
 ## Python (flake8 / mypy / 型注釈の自動挿入)
 
 `.py` を含むプロジェクトでは、パネルに次の項目が加わります (`c42checker-lsp` が実行し、結果は quickfix に出ます。コードは実行しません)。

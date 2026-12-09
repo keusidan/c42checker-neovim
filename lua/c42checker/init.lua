@@ -14,6 +14,17 @@ M.defaults = {
   settings = {
     targetDir = ".",
     failFast = "stage",
+    -- .c / .h の保存時に、そのファイルだけを norminette と Norm (*) 規則で自動検査して診断を更新する
+    -- severity: ソースごとの診断の色 ("error" | "warning" | "information" | "hint")。色はカラースキームの
+    -- DiagnosticUnderline* / DiagnosticVirtualText* などが決める
+    norm = {
+      onSave = true,
+      severity = {
+        norminette = "error",
+        normExtraError = "warning",
+        normExtraReview = "information",
+      },
+    },
     checks = {
       cFormatter = false,
       autotyping = false, -- ソースを書き換えるため既定は OFF

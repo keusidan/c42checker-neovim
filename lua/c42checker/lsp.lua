@@ -11,6 +11,8 @@ M.state = {
   tools = {},
   last_report = nil,
   on_update = nil,
+  -- 保存時の自動検査の直近の結果 (ファイルごと): { file, count, ran, notes }
+  norm_saved = {},
 }
 
 function M.find_lsp_binary(configured_path)
@@ -100,6 +102,11 @@ function M.ensure_client(opts, bufnr)
         if M.state.on_update then
           M.state.on_update("stepResult", result)
         end
+      end
+    end,
+    ["$/c42checker/normSaved"] = function(_, result)
+      if result and result.file then
+        M.state.norm_saved[result.file] = result
       end
     end,
     ["$/c42checker/protoSynced"] = function(_, result)
