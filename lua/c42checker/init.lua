@@ -11,6 +11,9 @@ M.defaults = {
   lsp_path = nil,
   use_quickfix = true,
   auto_attach = true,
+  -- clangd の整形 (textDocument/formatting / rangeFormatting) を無効にする。.clang-format が無いと clangd は
+  -- LLVM style で整形し、enum の値を 1 行にまとめるなど Norm に反する形にするため。整形は c_formatter_42 で行う
+  disable_clangd_format = true,
   settings = {
     targetDir = ".",
     failFast = "stage",
@@ -59,6 +62,21 @@ M.opts = vim.deepcopy(M.defaults)
 
 function M.setup(user_opts)
   M.opts = vim.tbl_deep_extend("force", vim.deepcopy(M.defaults), user_opts or {})
+
+  if M.opts.disable_clangd_format then
+    local fgrp = vim.api.nvim_create_augroup("c42checker_clangd_format", { clear = true })
+    vim.api.nvim_create_autocmd("LspAttach", {
+      group = fgrp,
+      callback = function(ev)
+        lsp.disable_clangd_format(vim.lsp.get_client_by_id(ev.data.client_id))
+      end,
+    })
+    for _, client in ipairs(vim.lsp.get_clients({ name = "clangd" })) do
+      lsp.disable_clangd_format(client)
+    end
+  else
+    pcall(vim.api.nvim_del_augroup_by_name, "c42checker_clangd_format")
+  end
 
   if M.opts.auto_attach then
     local grp = vim.api.nvim_create_augroup("c42checker", { clear = true })

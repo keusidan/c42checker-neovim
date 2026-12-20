@@ -38,6 +38,18 @@ function M.find_lsp_binary(configured_path)
   return nil
 end
 
+-- clangd の整形の capability を外す。vim.lsp.buf.format や、LSP の整形に頼る整形プラグインは clangd を使わなくなる。
+-- capability は client 単位なので、同じ clangd が受け持つ C++ のバッファでも整形しなくなる。
+function M.disable_clangd_format(client)
+  if not client or client.name ~= "clangd" or not client.server_capabilities then
+    return false
+  end
+  client.server_capabilities.documentFormattingProvider = false
+  client.server_capabilities.documentRangeFormattingProvider = false
+  client.server_capabilities.documentOnTypeFormattingProvider = nil
+  return true
+end
+
 function M.find_root(bufnr)
   local fname = vim.api.nvim_buf_get_name(bufnr)
   local start = fname ~= "" and vim.fs.dirname(fname) or vim.fn.getcwd()

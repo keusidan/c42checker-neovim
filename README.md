@@ -44,6 +44,14 @@ pipx install norminette
 * `:C42Cancel` — 実行中の検査を中止
 * `:C42InstallGuide [tool ...]` — 必要なツールの導入手順をウィンドウに表示 (省略すると、チェックを入れている項目で足りないもの)
 
+## clangd の整形の無効化
+
+`.clang-format` が無いと、clangd は LLVM style で整形し、enum の値を 1 行にまとめる (`enum e_state { INT, UINT, PTR, UIPTR };`) など Norm に反する形にします。そのため、既定 (`disable_clangd_format = true`) では clangd が attach したときに整形の capability (`documentFormattingProvider` / `documentRangeFormattingProvider` / `documentOnTypeFormattingProvider`) を外し、`vim.lsp.buf.format` や LSP の整形に頼る整形プラグインが clangd を使わないようにします。整形は c_formatter_42 (`checks.cFormatter`) で行ってください。
+
+* capability は clangd の client 単位なので、同じ clangd が受け持つ C++ のバッファも整形されなくなります。
+* 整形プラグインが `clang-format` コマンドを直接呼ぶ設定 (例: conform.nvim の `formatters_by_ft = { c = { "clang-format" } }`) は止められません。その設定は外すか `c_formatter_42` に替えてください。
+* clangd で整形したいときは `setup({ disable_clangd_format = false })` にします。
+
 ## 保存時の自動検査 (norminette / Norm の (*) 規則)
 
 `.c` / `.h` を `:write` で保存すると、`c42checker-lsp` が**そのファイルだけ**を norminette と Norm の `(*)` 規則で自動検査し、診断 (`vim.diagnostic`) を更新します。実行コマンドは不要です。静的解析だけで、ファイルは書き換えません。

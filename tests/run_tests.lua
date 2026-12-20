@@ -32,6 +32,25 @@ assert(
   "header defaults"
 )
 
+-- clangd の整形の無効化: 既定は ON。clangd 以外の client には触れない
+assert(c42.defaults.disable_clangd_format == true, "disable_clangd_format should default to ON")
+local fake_clangd = {
+  name = "clangd",
+  server_capabilities = {
+    documentFormattingProvider = true,
+    documentRangeFormattingProvider = true,
+    documentOnTypeFormattingProvider = { firstTriggerCharacter = "\n" },
+    hoverProvider = true,
+  },
+}
+assert(lsp.disable_clangd_format(fake_clangd) == true, "clangd format should be disabled")
+assert(fake_clangd.server_capabilities.documentFormattingProvider == false, "documentFormattingProvider off")
+assert(fake_clangd.server_capabilities.documentRangeFormattingProvider == false, "documentRangeFormattingProvider off")
+assert(fake_clangd.server_capabilities.documentOnTypeFormattingProvider == nil, "documentOnTypeFormattingProvider off")
+assert(fake_clangd.server_capabilities.hoverProvider == true, "other capabilities stay")
+local other = { name = "pyright", server_capabilities = { documentFormattingProvider = true } }
+assert(lsp.disable_clangd_format(other) == false and other.server_capabilities.documentFormattingProvider == true, "non-clangd untouched")
+
 -- Verify plugin commands are registered
 vim.cmd("runtime plugin/c42checker.lua")
 local cmds = vim.api.nvim_get_commands({})
